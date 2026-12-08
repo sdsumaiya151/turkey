@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🇹🇷 Turkey 2026 — Чекліст</title>
+<style>
+  :root {
+    --bg: #0f1117; --bg2: #1a1d27; --bg3: #242736; --border: #2e3147;
+    --accent: #4f8ef7; --green: #22c55e; --text: #e2e8f0; --muted: #8892a4;
+    --danger: #f87171; --info-bg: #1e3a5f; --info-border: #3b82f6;
+    --radius: 10px; --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; }
+
+  header {
+    background: linear-gradient(135deg, #1a2a4a 0%, #0f1a35 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px 16px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  header .flag { font-size: 36px; }
+  header .header-text { flex: 1; }
+  header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  header p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  .sync-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--muted);
+    flex-shrink: 0; transition: background 0.4s; position: relative;
+  }
+  .sync-dot.online { background: var(--green); }
+  .sync-dot.saving { background: #facc15; }
+  .sync-dot.online::after {
+    content: ''; position: absolute; inset: -3px; border-radius: 50%;
+    border: 1.5px solid var(--green); opacity: 0.5; animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1);opacity:.5} 50%{transform:scale(1.6);opacity:0} }
+
+  .progress-wrap { padding: 14px 24px 0; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .progress-bar { height: 6px; background: var(--bg3); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #4ade80); border-radius: 99px; transition: width 0.4s ease; }
+
+  .tabs-wrap { padding: 16px 24px 0; overflow-x: auto; }
+  .tabs { display: flex; gap: 6px; min-width: max-content; }
+  .tab {
+    padding: 7px 14px; border-radius: 99px; border: 1px solid var(--border);
+    font-size: 13px; cursor: pointer; background: var(--bg2); color: var(--muted);
+    transition: all 0.15s; white-space: nowrap; font-family: var(--font);
+  }
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+  .tab:hover:not(.active) { background: var(--bg3); color: var(--text); }
+
+  .content { padding: 20px 24px 80px; max-width: 760px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .cat-header {
+    font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.08em; padding: 16px 0 8px; border-bottom: 1px solid var(--border); margin-bottom: 4px;
+  }
+  .item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: var(--radius); cursor: pointer; transition: background 0.1s;
+  }
+  .item:hover { background: var(--bg2); }
+  .checkbox {
+    width: 18px; height: 18px; border-radius: 5px; border: 2px solid var(--border);
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; background: var(--bg2);
+  }
+  .item.done .checkbox { background: var(--green); border-color: var(--green); }
+  .checkbox::after {
+    content: ''; display: none; width: 5px; height: 9px;
+    border: 2px solid #fff; border-top: none; border-left: none;
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+  .item.done .checkbox::after { display: block; }
+  .item label { font-size: 14px; color: var(--text); cursor: pointer; line-height: 1.45; flex: 1; }
+  .item.done label { text-decoration: line-through; color: var(--muted); }
+  .del-btn {
+    opacity: 0; font-size: 18px; color: var(--muted); cursor: pointer;
+    padding: 0 4px; border: none; background: none; line-height: 1; flex-shrink: 0;
+  }
+  .item:hover .del-btn { opacity: 1; }
+  .del-btn:hover { color: var(--danger); }
+
+  .add-row { display: flex; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .add-row select, .add-row input {
+    font-size: 13px; padding: 8px 12px; border-radius: var(--radius);
+    border: 1px solid var(--border); background: var(--bg2); color: var(--text); font-family: var(--font);
+  }
+  .add-row select { flex-shrink: 0; }
+  .add-row input { flex: 1; }
+  .add-row input::placeholder { color: var(--muted); }
+  .add-row input:focus, .add-row select:focus { outline: none; border-color: var(--accent); }
+  .add-row button {
+    padding: 8px 16px; font-size: 13px; border-radius: var(--radius); border: 1px solid var(--accent);
+    cursor: pointer; background: var(--accent); color: #fff; font-weight: 600;
+    white-space: nowrap; font-family: var(--font); transition: opacity 0.15s;
+  }
+  .add-row button:hover { opacity: 0.85; }
+
+  .tip {
+    background: var(--info-bg); border-left: 3px solid var(--info-border);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 12px 16px; font-size: 14px; color: var(--text); margin: 8px 0; line-height: 1.6;
+  }
+  .error-box {
+    background: #2a1010; border-left: 3px solid var(--danger);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 14px 16px; font-size: 14px; color: var(--text); margin: 16px 0; line-height: 1.6;
+  }
+  .error-box button {
+    margin-top: 10px; padding: 6px 16px; border-radius: 8px; border: none;
+    background: var(--accent); color: #fff; cursor: pointer; font-size: 13px;
+  }
+  .loading { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 180px; gap: 12px; color: var(--muted); font-size: 14px; }
+  .spinner { width: 28px; height: 28px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 500px) {
+    header { padding: 14px 16px 12px; }
+    .progress-wrap { padding: 12px 16px 0; }
+    .tabs-wrap { padding: 12px 16px 0; }
+    .content { padding: 16px 16px 80px; }
+    .add-row { flex-wrap: wrap; }
+    .add-row select { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="flag">🇹🇷</div>
+  <div class="header-text">
+    <h1>Turkey 2026 — Чекліст</h1>
+    <p>Богдан · Соломія · Ромчик</p>
+  </div>
+  <div class="sync-dot" id="sync-dot" title="Статус з'єднання"></div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-meta">
+    <span id="prog-label">Зібрано: 0 / 0</span>
+    <span id="prog-pct">0%</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+</div>
+
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab active" data-section="docs">📋 Документи</button>
+    <button class="tab" data-section="clothes">👕 Одяг</button>
+    <button class="tab" data-section="cosmetics">🧴 Косметика</button>
+    <button class="tab" data-section="medicine">💊 Аптека</button>
+    <button class="tab" data-section="baby">👶 Ромчик</button>
+    <button class="tab" data-section="beach">🏖 Пляж</button>
+    <button class="tab" data-section="gadgets">📱 Техніка</button>
+    <button class="tab" data-section="tips">💡 Поради</button>
+  </div>
+</div>
+
+<div class="content">
+  <div id="docs"      class="section active"><div class="loading"><div class="spinner"></div>Підключення...</div></div>
+  <div id="clothes"   class="section"></div>
+  <div id="cosmetics" class="section"></div>
+  <div id="medicine"  class="section"></div>
+  <div id="baby"      class="section"></div>
+  <div id="beach"     class="section"></div>
+  <div id="gadgets"   class="section"></div>
+  <div id="tips"      class="section"></div>
+</div>
+
+<script>
+// ─── Firebase REST (no SDK) ─────────────────────────────────────
+const DB = 'https://turkey2026-ecd71-default-rtdb.europe-west1.firebasedatabase.app/checklist.json';
+const syncDot = document.getElementById('sync-dot');
+
+// ─── Default data ───────────────────────────────────────────────
+const DEFAULT_DATA = {
+  docs: {
+    "Документи": [
+      "Закордонні паспорти (Богдан + Соломія)",
+      "Карти побуту (Богдан + Соломія)",
+      "Паспорт / свідоцтво про народження / Карта побуту Ромчик",
+      "Туристична страховка",
+      "Авіаквитки (роздруківки)",
+      "Підтвердження бронювання готелю",
+      "Готівка — євро або долари (+ турецькі ліри)",
+      "Банківські картки",
+      "Контакти страхової та туристичної компанії",
+      "Паркінг — роздрукований"
+    ]
+  },
+  clothes: {
+    "Богдан": [
+      "Джинси (летіти в них)", "Кросівки (летіти в них)", "Футболки (5 шт.)",
+      "Шорти (3–4 шт.)", "Плавки (2 шт.)", "Парадна футболка для вечері",
+      "Нижня білизна та шкарпетки", "Легка куртка / вітровка (лишимо в машині)",
+      "Капці для готелю / пляжу (2 шт.)", "Сонцезахисні окуляри", "Кепка"
+    ],
+    "Соломія": [
+      "Купальники (3 шт.)", "Легкі сукні або сарафани, футболки (6 шт.)",
+      "Шорти та топи (3–4 шт.)", "Вечірня сукня (1 шт.)", "Нижня білизна",
+      "Сандалі та зручне взуття", "Парео / хустка для пляжу",
+      "Шляпа від сонця", "Сонцезахисні окуляри"
+    ]
+  },
+  cosmetics: {
+    "Богдан": [
+      "Флюс у гаманець", "Одноразова бритва", "Гель для бриття",
+      "Пробник бальзаму після бриття", "Антиперспірант", "Зубна паста", "Зубна щітка"
+    ],
+    "Соломія": [
+      "Одноразова бритва", "Зубна щітка", "Зубна паста",
+      "Крем (для обличчя, для тіла)", "Антиперспірант", "Духи",
+      "Макіяжний набір", "Щоденні прокладки", "Ватні диски"
+    ]
+  },
+  medicine: {
+    "Основна аптека": [
+      "Жаропонижуюче для дитини (Нурофен суспензія або Панадол)",
+      "Жаропонижуюче для дорослих (ібупрофен / парацетамол)",
+      "Засіб від діареї (Смекта для дитини, Лоперамід для дорослих)",
+      "Пробіотики (Лактіале або аналог)",
+      "Антигістамін (Цетрин / Лоратадин — від алергії та укусів)",
+      "Краплі від болю у вухах (після плавання)",
+      "Пластир та бинт", "Антисептик (хлоргексидин або йод)",
+      "Сонцезахисний крем SPF 50+", "Крем після загару (Пантенол)",
+      "Знеболювальні", "Ліки Соломії (з запасом)"
+    ]
+  },
+  baby: {
+    "Харчування та гігієна": [
+      "Їжа для Ромчика (пюре, рибки, зіпки, снеки)",
+      "Пляшечки на воду (+ запасна)", "Панамка / кепка від сонця",
+      "Легкий сонцезахисний костюм для пляжу",
+      "Підгузники (водні та звичайні)", "Вологі серветки (кілька упаковок)",
+      "Дитячий шампунь та гель", "Дитячий антисептичний гель для рук"
+    ],
+    "На виїзд та різне": [
+      "Коляска (легка, складна)", "Рюкзак-переноска",
+      "Іграшки та книжечки", "Перекус і пляшка з водою в дорогу",
+      "Іграшки Маркові"
+    ]
+  },
+  beach: {
+    "Пляж та басейн": [
+      "Пляжний рушник (наш комплект)", "Надувний круг",
+      "Нарукавники надувні для Ромчика", "Водонепроникна сумка для телефону",
+      "Пляжна сумка", "Пляжний килимок"
+    ]
+  },
+  gadgets: {
+    "Техніка": [
+      "Зарядні кабелі (телефони, годинник, навушники)",
+      "Відео-няня", "Селфі палка", "Павербанк", "Навушники"
+    ]
+  }
+};
+
+const TIPS = [
+  "🛫 Прибудьте в аеропорт мінімум за 2,5 години з дитиною — черги на реєстрацію та security займають більше часу.",
+  "🌡 Туреччина в червні — 35–40°C. Уникайте пляжу між 12:00 та 16:00 — небезпечно для Ромчика.",
+  "🧃 Пийте лише воду з пляшок або готельну. Дитині — особливо важливо.",
+  "🍨 All-inclusive: одразу уточніть на reception дитяче меню, ліжечко, дитячий клуб та аніматорів.",
+  "🏥 Якщо у дитини температура за кордоном — не панікуйте. Готельний лікар є або легко викликається.",
+  "📱 Збережіть офлайн-карту Google Maps для свого регіону (Анталія).",
+  "🧴 Крем SPF 50+ наносіть дитині за 20 хв до виходу, повторюйте кожні 1,5–2 год.",
+  "🤲 Мийте руки, не їжте на пляжі продукти зі стихійних лотків.",
+  "✈️ На борту: підгузники, снеки, пляшечка та іграшки — у ручний багаж.",
+  "🇹🇷 Перевірте умови роумінгу або купіть турецьку SIM в аеропорту Анталії."
+];
+
+const SECTIONS = ['docs','clothes','cosmetics','medicine','baby','beach','gadgets'];
+
+// ─── State ──────────────────────────────────────────────────────
+let appState = null;
+
+function buildDefaultState() {
+  const state = { data: {}, checked: {} };
+  for (const sec of SECTIONS) {
+    state.data[sec] = {};
+    state.checked[sec] = {};
+    for (const [cat, items] of Object.entries(DEFAULT_DATA[sec])) {
+      state.data[sec][cat] = [...items];
+      state.checked[sec][cat] = items.map(() => false);
+    }
+  }
+  return state;
+}
+
+function toArr(val) {
+  if (!val) return [];
+  if (Array.isArray(val)) return val;
+  return Object.keys(val).sort((a, b) => +a - +b).map(k => val[k]);
+}
+
+function normalize(raw) {
+  const state = { data: {}, checked: {} };
+  for (const sec of SECTIONS) {
+    state.data[sec] = {};
+    state.checked[sec] = {};
+    const d = (raw.data && raw.data[sec]) || {};
+    const c = (raw.checked && raw.checked[sec]) || {};
+    for (const cat of Object.keys(d)) {
+      state.data[sec][cat]    = toArr(d[cat]).map(String);
+      state.checked[sec][cat] = toArr(c[cat] || []).map(Boolean);
+    }
+  }
+  return state;
+}
+
+// ─── Firebase REST + SSE ─────────────────────────────────────────
+let sse = null;
+let sseReconnectTimer = null;
+
+function connectSSE() {
+  if (sse) sse.close();
+  sse = new EventSource(DB);
+
+  sse.addEventListener('put', function(e) {
+    clearTimeout(loadTimer);
+    var payload = JSON.parse(e.data);
+    var raw = payload.data;
+    if (!raw) {
+      appState = buildDefaultState();
+      saveState();
+    } else {
+      appState = normalize(raw);
+    }
+    renderAll();
+    syncDot.className = 'sync-dot online';
+  });
+
+  sse.addEventListener('cancel', function(e) {
+    clearTimeout(loadTimer);
+    showError('Firebase відхилив запит (' + e.data + '). Потрібно оновити правила бази даних.');
+  });
+
+  sse.onerror = function() {
+    syncDot.className = 'sync-dot';
+    clearTimeout(sseReconnectTimer);
+    sseReconnectTimer = setTimeout(connectSSE, 5000);
+  };
+}
+
+var loadTimer = setTimeout(function() {
+  if (!appState) {
+    showError('Не вдалося завантажити дані за 15 секунд. Перевірте правила Firebase або інтернет-з\'єднання.');
+  }
+}, 15000);
+
+connectSSE();
+
+function saveState() {
+  syncDot.className = 'sync-dot saving';
+  fetch(DB, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(appState)
+  }).then(function(res) {
+    if (!res.ok) return res.text().then(function(t) { throw new Error(res.status + ': ' + t); });
+    syncDot.className = 'sync-dot online';
+  }).catch(function(err) {
+    showError('Помилка збереження: ' + err.message);
+  });
+}
+
+// ─── UI helpers ─────────────────────────────────────────────────
+function showError(msg) {
+  document.getElementById('docs').innerHTML =
+    '<div class="error-box">⚠️ ' + msg +
+    '<br><button onclick="location.reload()">Оновити сторінку</button></div>';
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── Render ─────────────────────────────────────────────────────
+function render(secId) {
+  var el   = document.getElementById(secId);
+  var cats = appState.data[secId];
+  if (!cats) return;
+  var html = '';
+  Object.keys(cats).forEach(function(cat) {
+    var items   = cats[cat];
+    var checked = appState.checked[secId][cat] || [];
+    html += '<div class="cat-header">' + esc(cat) + '</div>';
+    items.forEach(function(text, i) {
+      var uid  = secId + '|||' + encodeURIComponent(cat) + '|||' + i;
+      var done = checked[i] ? ' done' : '';
+      html += '<div class="item' + done + '" onclick="toggle(\'' + uid + '\')">' +
+        '<div class="checkbox"></div>' +
+        '<label>' + esc(text) + '</label>' +
+        '<button class="del-btn" onclick="event.stopPropagation();del(\'' + uid + '\')" title="Видалити">\xd7</button>' +
+        '</div>';
+    });
+  });
+  var opts = Object.keys(cats).map(function(c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join('');
+  html += '<div class="add-row">' +
+    '<select id="sel-' + secId + '">' + opts + '</select>' +
+    '<input id="inp-' + secId + '" type="text" placeholder="Додати пункт..." onkeydown="if(event.key===\'Enter\')addItem(\'' + secId + '\')">' +
+    '<button onclick="addItem(\'' + secId + '\')">+ Додати</button>' +
+    '</div>';
+  el.innerHTML = html;
+}
+
+function renderTips() {
+  document.getElementById('tips').innerHTML =
+    TIPS.map(function(t) { return '<div class="tip">' + t + '</div>'; }).join('');
+}
+
+function renderAll() {
+  SECTIONS.forEach(render);
+  renderTips();
+  updateProgress();
+}
+
+// ─── Actions ────────────────────────────────────────────────────
+window.toggle = function(uid) {
+  var parts = uid.split('|||');
+  var sec = parts[0], cat = decodeURIComponent(parts[1]), i = +parts[2];
+  appState.checked[sec][cat][i] = !appState.checked[sec][cat][i];
+  render(sec);
+  updateProgress();
+  saveState();
+};
+
+window.del = function(uid) {
+  var parts = uid.split('|||');
+  var sec = parts[0], cat = decodeURIComponent(parts[1]), i = +parts[2];
+  appState.data[sec][cat].splice(i, 1);
+  appState.checked[sec][cat].splice(i, 1);
+  render(sec);
+  updateProgress();
+  saveState();
+};
+
+window.addItem = function(secId) {
+  var inp  = document.getElementById('inp-' + secId);
+  var sel  = document.getElementById('sel-' + secId);
+  var text = inp.value.trim();
+  if (!text) { inp.focus(); return; }
+  var cat = sel.value;
+  appState.data[secId][cat].push(text);
+  appState.checked[secId][cat].push(false);
+  inp.value = '';
+  render(secId);
+  updateProgress();
+  saveState();
+  inp.focus();
+};
+
+// ─── Tabs ───────────────────────────────────────────────────────
+document.querySelectorAll('.tab').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.section').forEach(function(s) { s.classList.remove('active'); });
+    document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+    document.getElementById(btn.dataset.section).classList.add('active');
+    btn.classList.add('active');
+  });
+});
+
+// ─── Progress ───────────────────────────────────────────────────
+function updateProgress() {
+  var total = 0, done = 0;
+  SECTIONS.forEach(function(sec) {
+    Object.keys(appState.data[sec] || {}).forEach(function(cat) {
+      total += appState.data[sec][cat].length;
+      done  += (appState.checked[sec][cat] || []).filter(Boolean).length;
+    });
+  });
+  var pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('prog-label').textContent = 'Зібрано: ' + done + ' / ' + total;
+  document.getElementById('prog-pct').textContent   = pct + '%';
+  document.getElementById('prog-fill').style.width  = pct + '%';
+}
+
+// ─── Reset (Shift+click header) ─────────────────────────────────
+document.querySelector('header').addEventListener('click', function(e) {
+  if (!e.shiftKey) return;
+  if (!confirm('Скинути всі позначки? (список збережеться)')) return;
+  SECTIONS.forEach(function(sec) {
+    Object.keys(appState.checked[sec] || {}).forEach(function(cat) {
+      appState.checked[sec][cat] = appState.checked[sec][cat].map(function() { return false; });
+    });
+  });
+  renderAll();
+  saveState();
+});
+</script>
+</body>
+</html>
